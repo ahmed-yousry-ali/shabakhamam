@@ -14,6 +14,7 @@ interface Props {
   schema?: object[];
   service?: 'general' | 'balcony' | 'window' | 'roof';
   whatsappMessage?: string;
+  noindex?: boolean;
 }
 
 const {
@@ -24,6 +25,7 @@ const {
   schema = [],
   service = 'general',
   whatsappMessage = site.defaultWhatsAppMessage,
+  noindex = false,
 } = Astro.props;
 
 const canonical = site.url + path;
@@ -40,6 +42,7 @@ const jsonLd = (obj: object) => JSON.stringify(obj).replace(/</g, '\\u003c');
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
+    {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#1f3a4d" />
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content={site.name} />

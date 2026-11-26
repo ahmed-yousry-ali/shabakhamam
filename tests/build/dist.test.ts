@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { parse } from 'node-html-parser';
 
@@ -172,5 +172,88 @@ describe('home page /', () => {
     const n = home!.root.querySelectorAll('details').length;
     expect(n).toBeGreaterThanOrEqual(4);
     expect(n).toBeLessThanOrEqual(6);
+  });
+});
+
+describe('404 page', () => {
+  const page = pages.find((p) => p.file === join(DIST, '404.html'));
+
+  it('exists', () => {
+    expect(page).toBeTruthy();
+  });
+  it('is marked noindex', () => {
+    const robots = page!.root.querySelector('meta[name="robots"]')?.getAttribute('content') ?? '';
+    expect(robots).toContain('noindex');
+  });
+  it('has the Arabic h1', () => {
+    expect(page!.root.querySelector('h1')?.text.trim()).toBe('الصفحة غير موجودة');
+  });
+  it('has a general WhatsApp button in the service position', () => {
+    const wa = page!.root.querySelector('a[data-wa]');
+    expect(wa).toBeTruthy();
+    expect(wa!.getAttribute('data-service')).toBe('general');
+    expect(wa!.getAttribute('data-position')).toBe('service');
+  });
+  it('links to home and all three service pages', () => {
+    const hrefs = page!.root.querySelectorAll('a').map((a) => a.getAttribute('href'));
+    expect(hrefs).toContain('/');
+    for (const s of SERVICES) expect(hrefs).toContain(s.path);
+  });
+});
+
+describe('robots.txt', () => {
+  const robotsPath = join(DIST, 'robots.txt');
+
+  it('exists and declares the sitemap index', () => {
+    expect(existsSync(robotsPath)).toBe(true);
+    expect(existsSync(robotsPath) ? readFileSync(robotsPath, 'utf8') : '').toContain('Sitemap: https://shabakhamam.online/sitemap-index.xml');
+  });
+});
+
+describe('sitemap', () => {
+  const EXPECTED = [
+    'https://shabakhamam.online/',
+    'https://shabakhamam.online/balcony-pigeon-net/',
+    'https://shabakhamam.online/window-pigeon-net/',
+    'https://shabakhamam.online/roof-pigeon-spikes/',
+  ];
+  const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
+
+  it('sitemap-index.xml exists', () => {
+    expect(existsSync(join(DIST, 'sitemap-index.xml'))).toBe(true);
+  });
+  it('lists exactly the 4 indexable URLs with trailing slashes and no 404', () => {
+    const sitemapFiles = readdirSync(DIST).filter((n) => /^sitemap-\d+\.xml$/.test(n));
+    expect(sitemapFiles.length).toBeGreaterThan(0);
+    const urls = sitemapFiles.flatMap((n) => locs(readFileSync(join(DIST, n), 'utf8')));
+    expect(urls.every((u) => !u.includes('404'))).toBe(true);
+    expect(urls.every((u) => u.endsWith('/'))).toBe(true);
+    expect([...urls].sort()).toEqual([...EXPECTED].sort());
+  });
+});
+
+describe('_headers', () => {
+  const read = () => (existsSync(join(DIST, '_headers')) ? readFileSync(join(DIST, '_headers'), 'utf8') : '');
+  // Cloudflare Pages format: unindented path lines, indented "Name: value" lines.
+  const block = (path: string) => {
+    const lines = read().split(/\r?\n/);
+    const start = lines.indexOf(path);
+    if (start === -1) return '';
+    const body: string[] = [];
+    for (const l of lines.slice(start + 1)) {
+      if (l.trim() === '') continue;
+      if (!/^\s/.test(l)) break;
+      body.push(l.trim());
+    }
+    return body.join('\n');
+  };
+
+  it('sets a one-year immutable cache for /_astro/*', () => {
+    expect(block('/_astro/*')).toContain('Cache-Control: public, max-age=31536000, immutable');
+  });
+  it('sets nosniff and strict-origin-when-cross-origin for /*', () => {
+    const b = block('/*');
+    expect(b).toContain('X-Content-Type-Options: nosniff');
+    expect(b).toContain('Referrer-Policy: strict-origin-when-cross-origin');
   });
 });

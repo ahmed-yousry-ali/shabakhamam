@@ -1,0 +1,31 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import WhatsAppButton from '../components/WhatsAppButton.astro';
+import { site } from '../config/site';
+
+const services = [
+  { href: '/balcony-pigeon-net/', label: 'شبك البلكونات' },
+  { href: '/window-pigeon-net/', label: 'شبك النوافذ' },
+  { href: '/roof-pigeon-spikes/', label: 'أسياخ الأسطح' },
+];
+---
+<BaseLayout
+  title="الصفحة غير موجودة | شبك حمام الرياض"
+  description="الصفحة التي تبحث عنها غير متوفرة. تصفح خدماتنا في طارد الحمام بالرياض أو تواصل معنا عبر واتساب."
+  path="/404/"
+  service="general"
+  whatsappMessage={site.defaultWhatsAppMessage}
+  noindex
+>
+  <div class="container page">
+    <h1>الصفحة غير موجودة</h1>
+    <p>الرابط الذي فتحته غير متوفر. اختر إحدى خدماتنا أو تواصل معنا مباشرة.</p>
+    <WhatsAppButton message={site.defaultWhatsAppMessage} service="general" position="service" label="تواصل معنا واتساب" />
+    <nav aria-label="الخدمات">
+      <ul>
+        <li><a href="/">الرئيسية</a></li>
+        {services.map((s) => <li><a href={s.href}>{s.label}</a></li>)}
+      </ul>
+    </nav>
+  </div>
+</BaseLayout>
