@@ -3,6 +3,9 @@
  * Accepts `05XXXXXXXX`, `5XXXXXXXX`, `+966 5X...`, `00966...`, with spaces or dashes.
  * Throws on anything that is not a valid Saudi mobile number.
  */
+/** The dev-only placeholder number; it must never be published. */
+export const PLACEHOLDER_NUMBER = '966500000000';
+
 export function normalizeSaudiMobile(input: string): string {
   let digits = input.replace(/[\s-]/g, '').replace(/^\+/, '');
 
@@ -19,4 +22,10 @@ export function normalizeSaudiMobile(input: string): string {
   }
 
   return `966${digits}`;
+}
+
+/** Formats a Saudi mobile number for display as `+966 5X XXX XXXX`. */
+export function formatSaudiDisplay(number: string): string {
+  const n = normalizeSaudiMobile(number);
+  return `+966 ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}`;
 }

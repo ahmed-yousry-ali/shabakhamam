@@ -1,5 +1,6 @@
 ---
 import { site } from '../config/site';
+import { formatSaudiDisplay } from '../lib/phone';
 import WhatsAppButton from './WhatsAppButton.astro';
 
 interface Props {
@@ -7,12 +8,14 @@ interface Props {
   service: string;
 }
 const { message, service } = Astro.props;
+const phone = site.whatsappNumber ? formatSaudiDisplay(site.whatsappNumber) : null;
 ---
 <footer class="site-footer">
   <div class="container footer-inner">
     <div>
       <p class="footer-name">{site.name}</p>
       <p class="footer-area">نخدم جميع أحياء مدينة الرياض</p>
+      {phone && <p class="footer-phone"><a href={`tel:+${phone.replace(/\D/g, '')}`} dir="ltr">{phone}</a></p>}
     </div>
     <WhatsAppButton message={message} service={service} position="footer" />
   </div>
@@ -40,5 +43,12 @@ const { message, service } = Astro.props;
   .footer-area {
     margin: 0.25rem 0 0;
     opacity: 0.85;
+  }
+  .footer-phone {
+    margin: 0.25rem 0 0;
+  }
+  .footer-phone a {
+    color: inherit;
+    unicode-bidi: isolate;
   }
 </style>
