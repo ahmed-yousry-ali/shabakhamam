@@ -1,0 +1,81 @@
+import { site, type SiteConfig } from '../config/site';
+import { normalizeSaudiMobile } from './phone';
+
+export type ConfirmedFacts = { openingHours?: string; priceRange?: string };
+
+const CONTEXT = 'https://schema.org';
+const BUSINESS_ID = `${site.url}/#business`;
+const AREA_SERVED = { '@type': 'City', name: 'الرياض' };
+
+export function localBusinessSchema(
+  opts: { images: string[]; facts: ConfirmedFacts },
+  cfg: SiteConfig = site,
+): object {
+  const schema: Record<string, unknown> = {
+    '@context': CONTEXT,
+    '@type': 'HomeAndConstructionBusiness',
+    '@id': `${cfg.url}/#business`,
+    name: cfg.name,
+    url: cfg.url,
+  };
+
+  if (cfg.whatsappNumber !== null) {
+    schema.telephone = '+' + normalizeSaudiMobile(cfg.whatsappNumber);
+  }
+
+  if (opts.images.length > 0) {
+    schema.image = opts.images;
+  }
+
+  schema.areaServed = AREA_SERVED;
+
+  if (opts.facts.openingHours) {
+    schema.openingHoursSpecification = {
+      '@type': 'OpeningHoursSpecification',
+      description: opts.facts.openingHours,
+    };
+  }
+
+  if (opts.facts.priceRange) {
+    schema.priceRange = opts.facts.priceRange;
+  }
+
+  return schema;
+}
+
+export function serviceSchema(s: { name: string; description: string; url: string }): object {
+  return {
+    '@context': CONTEXT,
+    '@type': 'Service',
+    name: s.name,
+    description: s.description,
+    url: s.url,
+    provider: { '@id': BUSINESS_ID },
+    areaServed: AREA_SERVED,
+  };
+}
+
+export function faqSchema(items: { q: string; a: string }[]): object {
+  return {
+    '@context': CONTEXT,
+    '@type': 'FAQPage',
+    mainEntity: items.map((item) => ({
+      '@type': 'Question',
+      name: item.q,
+      acceptedAnswer: { '@type': 'Answer', text: item.a },
+    })),
+  };
+}
+
+export function breadcrumbSchema(items: { name: string; url: string }[]): object {
+  return {
+    '@context': CONTEXT,
+    '@type': 'BreadcrumbList',
+    itemListElement: items.map((item, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
