@@ -40,3 +40,22 @@ describe('validateSiteConfig ga4Id format', () => {
     });
   }
 });
+
+describe('validateSiteConfig number checks outside production', () => {
+  it('requireNumber rejects null without requiring GA4', () => {
+    const e = validateSiteConfig({ ...site, whatsappNumber: null }, { production: false, requireNumber: true });
+    expect(e.length).toBe(1);
+  });
+  it('requireNumber passes with a real number and no GA4', () => {
+    expect(
+      validateSiteConfig({ ...site, whatsappNumber: '0512345678', ga4Id: null }, { production: false, requireNumber: true }),
+    ).toEqual([]);
+  });
+  for (const ph of ['966500000000', '0500000000', '+966 50 000 0000']) {
+    it(`rejects the placeholder number "${ph}"`, () => {
+      expect(
+        validateSiteConfig({ ...site, whatsappNumber: ph, ga4Id: 'G-TEST123' }, { production: true }).length,
+      ).toBeGreaterThan(0);
+    });
+  }
+});

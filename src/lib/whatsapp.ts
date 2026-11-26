@@ -1,8 +1,8 @@
 import { site } from '../config/site';
-import { normalizeSaudiMobile } from './phone';
+import { normalizeSaudiMobile, PLACEHOLDER_NUMBER } from './phone';
 
 /** Dev-only placeholder used when no WhatsApp number is configured. */
-const DEV_FALLBACK_NUMBER = '966500000000';
+const DEV_FALLBACK_NUMBER = PLACEHOLDER_NUMBER;
 
 /** Builds a `https://wa.me/<number>?text=<message>` link with the message percent-encoded. */
 export function buildWhatsAppUrl(number: string, message: string): string {

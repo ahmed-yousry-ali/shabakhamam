@@ -12,7 +12,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "test": "vitest run",
-    "test:dist": "astro build && vitest run --config vitest.dist.config.ts"
+    "test:dist": "cross-env ALLOW_PLACEHOLDER=1 astro build && vitest run --config vitest.dist.config.ts"
   },
   "dependencies": {
     "@astrojs/sitemap": "^3.7.6",
@@ -21,6 +21,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
+    "cross-env": "^10.1.0",
     "happy-dom": "^21.0.4",
     "node-html-parser": "^9.0.7",
     "typescript": "^5.9.3",
