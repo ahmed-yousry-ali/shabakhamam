@@ -115,3 +115,43 @@ for (const svc of SERVICES) {
     });
   });
 }
+
+describe('home page /', () => {
+  const home = pages.find((p) => p.file.replace(DIST, '').split(sep).join('/') === '/index.html');
+
+  it('exists', () => {
+    expect(home).toBeTruthy();
+  });
+  it('has exactly one h1 and no iframe', () => {
+    expect(home!.root.querySelectorAll('h1').length).toBe(1);
+    expect(home!.root.querySelectorAll('iframe').length).toBe(0);
+  });
+  it('h1 contains the main keyword and the city', () => {
+    const h1 = home!.root.querySelector('h1')!.text;
+    expect(h1).toContain('طارد الحمام');
+    expect(h1).toContain('الرياض');
+  });
+  it('has HomeAndConstructionBusiness and FAQPage JSON-LD', () => {
+    const types = jsonLdTypes(home!.root);
+    expect(types).toContain('HomeAndConstructionBusiness');
+    expect(types).toContain('FAQPage');
+  });
+  it('first a[data-wa] in document order is the hero button', () => {
+    const first = home!.root.querySelector('a[data-wa]')!;
+    expect(first.getAttribute('data-position')).toBe('hero');
+    expect(first.getAttribute('data-service')).toBe('general');
+  });
+  it('links to all three service pages', () => {
+    const hrefs = home!.root.querySelectorAll('a').map((a) => a.getAttribute('href'));
+    for (const s of SERVICES) expect(hrefs).toContain(s.path);
+  });
+  it('sections appear in the expected order', () => {
+    const order = home!.root.querySelectorAll('[data-section]').map((s) => s.getAttribute('data-section'));
+    expect(order).toEqual(['hero', 'work', 'services', 'process', 'areas', 'faq', 'cta']);
+  });
+  it('has 4 to 6 FAQ items', () => {
+    const n = home!.root.querySelectorAll('details').length;
+    expect(n).toBeGreaterThanOrEqual(4);
+    expect(n).toBeLessThanOrEqual(6);
+  });
+});

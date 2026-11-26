@@ -1,13 +1,53 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import Hero from '../components/Hero.astro';
+import WorkProof from '../components/WorkProof.astro';
+import ServiceCards from '../components/ServiceCards.astro';
+import ProcessSteps from '../components/ProcessSteps.astro';
+import ServiceAreas from '../components/ServiceAreas.astro';
+import Faq from '../components/Faq.astro';
+import FinalCta from '../components/FinalCta.astro';
+import { site } from '../config/site';
+import { localBusinessSchema, faqSchema } from '../lib/schema';
+
+const homeFaqs = [
+  {
+    q: 'أي خدمة تناسب مكاني؟',
+    a: 'البلكونة المفتوحة والنوافذ يناسبها الشبك، أما حواف الأسطح والأماكن التي يقف عليها الحمام فيناسبها السلك الشوك. إذا لم تكن متأكداً فأرسل لنا صورة المكان على واتساب ونوضّح لك الأنسب.',
+  },
+  {
+    q: 'كيف أتواصل معكم؟',
+    a: 'التواصل يتم عبر واتساب: اضغط على أي زر في الصفحة وستفتح لك محادثة برسالة جاهزة، ثم أرسل نوع المكان واسم الحي.',
+  },
+  {
+    q: 'هل تخدمون حيّي؟',
+    a: 'نخدم أحياء مدينة الرياض في مختلف الجهات، وتجد أمثلة منها في قسم مناطق الخدمة. اكتب لنا اسم حيّك على واتساب ونؤكد لك.',
+  },
+  {
+    q: 'ما المعلومات التي أرسلها لكم؟',
+    a: 'يكفي أن تذكر هل المكان بلكونة أو نافذة أو سطح، واسم الحي، وتضيف صورة للمكان إن أمكن. كلما كانت الصورة أوضح قدرنا أن نفهم المطلوب بشكل أفضل.',
+  },
+  {
+    q: 'ماذا لو كان عندي أكثر من مكان؟',
+    a: 'اذكر الأماكن كلها في رسالتك، سواء بلكونة ونوافذ أو سطح، ونوضّح لك وقت المعاينة وترتيب العمل.',
+  },
+];
+
+const schema = [localBusinessSchema({ images: [], facts: {} }), faqSchema(homeFaqs)];
 ---
 <BaseLayout
-  title="شبك حمام الرياض | تركيب شبك وأسياخ طرد الحمام"
-  description="شبك حمام الرياض: تركيب شبك حماية للبلكونات والنوافذ وأسياخ طرد الحمام للأسطح في جميع أحياء الرياض."
+  title="طارد الحمام بالرياض – شبك وسلك شوك | شبك حمام الرياض"
+  description="طارد الحمام بالرياض: تركيب شبك حماية للبلكونات والنوافذ وسلك شوك للأسطح في أحياء المدينة. أرسل صورة المكان على واتساب ونوضّح لك الحل المناسب."
   path="/"
+  schema={schema}
+  service="general"
+  whatsappMessage={site.defaultWhatsAppMessage}
 >
-  <section class="container" style="padding-block: 2rem">
-    <h1>شبك حمام الرياض</h1>
-    <p>صفحة مؤقتة. سيتم استبدالها بالصفحة الرئيسية.</p>
-  </section>
+  <Hero />
+  <WorkProof />
+  <ServiceCards />
+  <div class="container" data-section="process"><ProcessSteps /></div>
+  <div class="container" data-section="areas"><ServiceAreas /></div>
+  <div class="container" data-section="faq"><Faq items={homeFaqs} /></div>
+  <FinalCta />
 </BaseLayout>

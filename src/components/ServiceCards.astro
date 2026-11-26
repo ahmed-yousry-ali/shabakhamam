@@ -1,0 +1,61 @@
+---
+import { getCollection } from 'astro:content';
+
+const services = (await getCollection('services')).map((e) => e.data).sort((a, b) => a.order - b.order);
+---
+<section class="services" data-section="services" aria-labelledby="services-title">
+  <div class="container">
+    <h2 id="services-title">خدماتنا في الرياض</h2>
+    <p class="intro">
+      الحل يختلف باختلاف المكان: البلكونة المفتوحة والنافذة يناسبهما الشبك، أما حواف الأسطح
+      والأماكن التي يقف عليها الحمام فيناسبها السلك الشوك. اختر ما يشبه مكانك لتقرأ التفاصيل.
+    </p>
+    <ul>
+      {services.map((s) => (
+        <li>
+          <h3><a href={`/${s.slug}/`}>{s.cardTitle}</a></h3>
+          <p>{s.cardSummary}</p>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .services {
+    margin-block: 2.5rem;
+  }
+  .intro {
+    max-width: 46rem;
+    color: var(--ink-soft);
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  li {
+    display: grid;
+    gap: 0.25rem;
+    align-content: start;
+    padding: 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  h3 {
+    font-size: 1.2rem;
+    margin: 0;
+  }
+  li p {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  @media (min-width: 48rem) {
+    ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

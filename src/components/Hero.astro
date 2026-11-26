@@ -1,0 +1,65 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+import { site } from '../config/site';
+
+interface Props {
+  /** Optional proof photo (wired in Task 6). Nothing is rendered when absent. */
+  image?: { src: ImageMetadata; alt: string };
+}
+const { image } = Astro.props;
+---
+<section class="hero" data-section="hero">
+  <div class:list={['container', 'hero-inner', { 'has-image': !!image }]}>
+    <div class="hero-text">
+      <h1>طارد الحمام بالرياض: شبك وسلك شوك للبلكونات والنوافذ والأسطح</h1>
+      <p class="lede">
+        نركّب في مدينة الرياض شبك حماية وسلك شوك لتقليل دخول الحمام إلى بلكونتك ونوافذك وسطح منزلك.
+        أرسل لنا صورة المكان واسم الحي على واتساب، ونوضّح لك الحل المناسب.
+      </p>
+      <WhatsAppButton message={site.defaultWhatsAppMessage} service="general" position="hero" label="تواصل معنا واتساب" />
+    </div>
+    {image && (
+      <Image
+        class="hero-img"
+        src={image.src}
+        alt={image.alt}
+        widths={[400, 800]}
+        sizes="(min-width: 48rem) 34rem, 100vw"
+        loading="eager"
+      />
+    )}
+  </div>
+</section>
+
+<style>
+  .hero {
+    padding-block: 2rem 1.5rem;
+    background: var(--surface);
+    border-block-end: 1px solid var(--line);
+  }
+  .hero-inner {
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+  }
+  .lede {
+    max-width: 40rem;
+    color: var(--ink-soft);
+    font-size: 1.125rem;
+  }
+  .hero-img {
+    width: 100%;
+    border-radius: var(--radius);
+  }
+  @media (min-width: 48rem) {
+    .hero {
+      padding-block: 3rem 2.5rem;
+    }
+    .hero-inner.has-image {
+      grid-template-columns: 1fr 1fr;
+      gap: 2.5rem;
+    }
+  }
+</style>

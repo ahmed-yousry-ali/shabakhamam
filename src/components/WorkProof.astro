@@ -1,0 +1,57 @@
+---
+import { Image } from 'astro:assets';
+import type { ImageMetadata } from 'astro';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  /** Optional work photos (wired in Task 6). No image boxes are rendered when absent. */
+  photos?: { src: ImageMetadata; alt: string }[];
+}
+const { photos = [] } = Astro.props;
+---
+<section class="work" data-section="work" aria-labelledby="work-title">
+  <div class="container">
+    <h2 id="work-title">شاهد شغلنا</h2>
+    <p>
+      نفضّل أن ترى بنفسك كيف يبدو الشبك والسلك بعد التركيب. اطلب صور أعمالنا على واتساب،
+      وأخبرنا بنوع مكانك لنرسل لك ما يشبهه.
+    </p>
+    {photos.length > 0 && (
+      <div class="grid">
+        {photos.map((p) => (
+          <Image src={p.src} alt={p.alt} widths={[400, 800]} sizes="(min-width: 48rem) 22rem, 100vw" loading="lazy" />
+        ))}
+      </div>
+    )}
+    <WhatsAppButton
+      message="السلام عليكم، أبغى أشوف صور من أعمالكم"
+      service="general"
+      position="service"
+      label="اطلب صور أعمالنا على الواتساب"
+    />
+  </div>
+</section>
+
+<style>
+  .work {
+    margin-block: 2.5rem;
+  }
+  p {
+    max-width: 46rem;
+    color: var(--ink-soft);
+  }
+  .grid {
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 1rem;
+  }
+  .grid :global(img) {
+    width: 100%;
+    border-radius: var(--radius);
+  }
+  @media (min-width: 48rem) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

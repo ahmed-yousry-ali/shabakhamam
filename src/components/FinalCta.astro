@@ -1,0 +1,25 @@
+---
+import WhatsAppButton from './WhatsAppButton.astro';
+import { site } from '../config/site';
+---
+<section class="cta" data-section="cta" aria-labelledby="home-cta-title">
+  <div class="container">
+    <div class="box">
+      <h2 id="home-cta-title">جاهز تبدأ؟</h2>
+      <p>أرسل لنا رسالة على واتساب وأخبرنا بنوع المكان وحيّك، ونتفق معك على وقت المعاينة.</p>
+      <WhatsAppButton message={site.defaultWhatsAppMessage} service="general" position="service" label="تواصل معنا واتساب" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .cta {
+    margin-block: 2.5rem;
+  }
+  .box {
+    padding: 1.5rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+</style>
