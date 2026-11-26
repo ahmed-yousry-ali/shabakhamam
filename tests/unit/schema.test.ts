@@ -57,7 +57,12 @@ describe('serviceSchema', () => {
     expect(s.name).toBe('تركيب شبك الحمام');
     expect(s.description).toBe('تركيب شبك لطرد الحمام');
     expect(s.url).toBe('https://shabakhamam.online/services/shabak');
-    expect(s.provider).toEqual({ '@id': BUSINESS_ID });
+    expect(s.provider).toEqual({
+      '@type': 'HomeAndConstructionBusiness',
+      '@id': BUSINESS_ID,
+      name: 'شبك حمام الرياض',
+      url: 'https://shabakhamam.online',
+    });
     expect(s.areaServed).toEqual({ '@type': 'City', name: 'الرياض' });
   });
 });

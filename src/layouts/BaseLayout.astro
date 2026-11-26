@@ -42,7 +42,7 @@ const jsonLd = (obj: object) => JSON.stringify(obj).replace(/</g, '\\u003c');
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
+    {!noindex && <link rel="canonical" href={canonical} />}
     {noindex && <meta name="robots" content="noindex" />}
     <meta name="theme-color" content="#1f3a4d" />
     <meta property="og:type" content="website" />

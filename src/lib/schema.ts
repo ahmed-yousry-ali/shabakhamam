@@ -57,7 +57,12 @@ export function serviceSchema(
     name: s.name,
     description: s.description,
     url: s.url,
-    provider: { '@id': businessId(cfg) },
+    provider: {
+      '@type': 'HomeAndConstructionBusiness',
+      '@id': businessId(cfg),
+      name: cfg.name,
+      url: cfg.url,
+    },
     areaServed: AREA_SERVED,
   };
 }

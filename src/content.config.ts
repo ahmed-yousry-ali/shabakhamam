@@ -17,7 +17,10 @@ const services = defineCollection({
       whatsappMessage: z.string(),
       faqs: z.array(z.object({ q: z.string(), a: z.string() })).min(3).max(6),
       photos: z.array(z.object({ src: image(), alt: z.string() })).default([]),
-      youtubeId: z.string().optional(),
+      youtubeId: z
+        .string()
+        .regex(/^[A-Za-z0-9_-]{11}$/, 'youtubeId must be the 11-character video id, not a URL')
+        .optional(),
     }),
 });
 
