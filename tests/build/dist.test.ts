@@ -35,7 +35,11 @@ describe('dist html', () => {
         expect(root.querySelector('title')?.text.trim()).toBeTruthy();
         expect(root.querySelector('meta[name="description"]')?.getAttribute('content')?.trim()).toBeTruthy();
       });
-      it('has absolute canonical with trailing slash', () => {
+      it('has absolute canonical with trailing slash (noindex pages carry none)', () => {
+        if (root.querySelector('meta[name="robots"]')?.getAttribute('content')?.includes('noindex')) {
+          expect(root.querySelector('link[rel="canonical"]')).toBeNull();
+          return;
+        }
         const href = root.querySelector('link[rel="canonical"]')?.getAttribute('href') ?? '';
         expect(href.startsWith('https://shabakhamam.online/')).toBe(true);
         expect(href.endsWith('/')).toBe(true);
@@ -341,6 +345,24 @@ describe('images, video and favicon', () => {
     for (const f of all(DIST)) {
       expect(statSync(f).size).toBeLessThanOrEqual(25 * 1024 * 1024);
       expect(f).not.toMatch(/\.(mp4|mov|webm|avi|mkv|m4v)$/i);
+    }
+  });
+});
+
+describe('forbidden copy', () => {
+  const FORBIDDEN = ['ابعت', 'ينفع', 'ضمان', 'سنوات خبرة', 'مجاناً', 'مجانية', 'ريال'];
+  it('no built html (visible text or JSON-LD) contains dialect or unconfirmed claims', () => {
+    for (const p of pages) {
+      for (const w of FORBIDDEN) expect(p.raw, `${p.file} contains "${w}"`).not.toContain(w);
+    }
+  });
+});
+
+describe('phone number rendering', () => {
+  it('while whatsappNumber is null, no tel: link exists on any page', () => {
+    expect(site.whatsappNumber).toBeNull();
+    for (const p of pages) {
+      expect(p.root.querySelectorAll('a[href^="tel:"]').length, p.file).toBe(0);
     }
   });
 });
