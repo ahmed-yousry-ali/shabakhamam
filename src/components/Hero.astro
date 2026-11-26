@@ -5,7 +5,7 @@ import WhatsAppButton from './WhatsAppButton.astro';
 import { site } from '../config/site';
 
 interface Props {
-  /** Optional proof photo (wired in Task 6). Nothing is rendered when absent. */
+  /** Hero image (illustration until real photos exist). Nothing is rendered when absent. */
   image?: { src: ImageMetadata; alt: string };
 }
 const { image } = Astro.props;
@@ -28,6 +28,8 @@ const { image } = Astro.props;
         widths={[400, 800]}
         sizes="(min-width: 48rem) 34rem, 100vw"
         loading="eager"
+        fetchpriority="high"
+        decoding="async"
       />
     )}
   </div>

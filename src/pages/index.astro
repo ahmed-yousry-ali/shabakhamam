@@ -7,7 +7,11 @@ import ProcessSteps from '../components/ProcessSteps.astro';
 import ServiceAreas from '../components/ServiceAreas.astro';
 import Faq from '../components/Faq.astro';
 import FinalCta from '../components/FinalCta.astro';
+import { getCollection } from 'astro:content';
+import { getImage } from 'astro:assets';
 import { site } from '../config/site';
+import { homeIllustration } from '../config/illustrations';
+import { workPhotos } from '../lib/gallery';
 import { localBusinessSchema, faqSchema } from '../lib/schema';
 
 const homeFaqs = [
@@ -33,7 +37,14 @@ const homeFaqs = [
   },
 ];
 
-const schema = [localBusinessSchema({ images: [], facts: {} }), faqSchema(homeFaqs)];
+const services = (await getCollection('services')).sort((a, b) => a.data.order - b.data.order);
+const realPhotos = workPhotos(site.photosAreReal, services.map((s) => s.data.photos));
+// Only real photos feed the schema; illustrations never do.
+const schemaImages = site.photosAreReal
+  ? await Promise.all(realPhotos.map(async (p) => site.url + (await getImage({ src: p.src, width: 1200, format: 'webp' })).src))
+  : [];
+
+const schema = [localBusinessSchema({ images: schemaImages, facts: {} }), faqSchema(homeFaqs)];
 ---
 <BaseLayout
   title="طارد الحمام بالرياض – شبك وسلك شوك | شبك حمام الرياض"
@@ -43,8 +54,8 @@ const schema = [localBusinessSchema({ images: [], facts: {} }), faqSchema(homeFa
   service="general"
   whatsappMessage={site.defaultWhatsAppMessage}
 >
-  <Hero />
-  <WorkProof />
+  <Hero image={homeIllustration} />
+  <WorkProof photos={realPhotos} />
   <ServiceCards />
   <div class="container" data-section="process"><ProcessSteps /></div>
   <div class="container" data-section="areas"><ServiceAreas /></div>

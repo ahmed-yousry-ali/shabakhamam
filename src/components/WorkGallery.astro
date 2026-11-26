@@ -1,0 +1,40 @@
+---
+import { Image } from 'astro:assets';
+import type { Photo } from '../lib/gallery';
+
+interface Props {
+  heading: string;
+  photos: Photo[];
+}
+const { heading, photos } = Astro.props;
+---
+{photos.length > 0 && (
+  <section class="gallery" aria-labelledby="gallery-title">
+    <h2 id="gallery-title">{heading}</h2>
+    <div class="grid">
+      {photos.map((p) => (
+        <Image src={p.src} alt={p.alt} widths={[400, 800]} sizes="(min-width: 48rem) 22rem, 100vw" loading="lazy" />
+      ))}
+    </div>
+  </section>
+)}
+
+<style>
+  .gallery {
+    margin-block: 2rem;
+  }
+  .grid {
+    display: grid;
+    gap: 0.75rem;
+  }
+  .grid :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: var(--radius);
+  }
+  @media (min-width: 48rem) {
+    .grid {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>

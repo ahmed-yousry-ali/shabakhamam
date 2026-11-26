@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs>
+<pattern id="net" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 0H14M0 0V14" stroke="#1f3a4d" stroke-width="1.6" fill="none"/></pattern>
+</defs>
+<rect width="800" height="600" fill="#dfe9ee"/><rect x="330" y="0" width="140" height="600" fill="#e6dcc8" stroke="#1f3a4d" stroke-width="4"/><rect x="470" y="150" width="14" height="300" fill="#9fc0d0" stroke="#1f3a4d" stroke-width="3"/><rect x="250" y="130" width="14" height="340" fill="url(#net)" stroke="#1f3a4d" stroke-width="3"/><rect x="250" y="120" width="90" height="12" fill="#1f3a4d"/><rect x="250" y="468" width="90" height="12" fill="#1f3a4d"/><path d="M190 300H235" stroke="#b7791f" stroke-width="6"/><path d="M245 300l-18-12v24z" fill="#b7791f"/><g transform="translate(120 300) scale(1.2)"><ellipse cx="0" cy="0" rx="30" ry="18" fill="#52606b"/><circle cx="26" cy="-14" r="11" fill="#52606b"/><path d="M36 -14l12 4-12 4z" fill="#b7791f"/><path d="M-28 -4l-26 12 26 4z" fill="#3f4c55"/><circle cx="29" cy="-16" r="2" fill="#fff"/><path d="M-4 18v12M6 18v12" stroke="#b7791f" stroke-width="3"/></g>
+</svg>

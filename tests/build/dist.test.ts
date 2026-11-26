@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join, sep } from 'node:path';
 import { parse } from 'node-html-parser';
+import { site } from '../../src/config/site';
 
 const DIST = join(process.cwd(), 'dist');
 
@@ -255,5 +256,91 @@ describe('_headers', () => {
     const b = block('/*');
     expect(b).toContain('X-Content-Type-Options: nosniff');
     expect(b).toContain('Referrer-Policy: strict-origin-when-cross-origin');
+  });
+});
+
+describe('images, video and favicon', () => {
+  const isHome = (f: string) => f.replace(DIST, '').split(sep).join('/') === '/index.html';
+  const arabic = /[؀-ۿ]/;
+
+  for (const { file, root } of pages) {
+    describe(file.replace(DIST, ''), () => {
+      const imgs = root.querySelectorAll('img');
+      it('every img has Arabic alt, width and height', () => {
+        for (const img of imgs) {
+          expect(arabic.test(img.getAttribute('alt') ?? '')).toBe(true);
+          expect(Number(img.getAttribute('width'))).toBeGreaterThan(0);
+          expect(Number(img.getAttribute('height'))).toBeGreaterThan(0);
+        }
+      });
+      it('content images are webp or avif', () => {
+        for (const img of imgs) {
+          const srcs = [
+            img.getAttribute('src') ?? '',
+            ...(img.getAttribute('srcset') ?? '').split(',').map((s) => s.trim().split(/\s+/)[0]),
+          ];
+          for (const s of srcs.filter((x) => x && !x.startsWith('https://i.ytimg.com/'))) expect(s).toMatch(/\.(webp|avif)(\?|$)/);
+        }
+      });
+      it('all images except the first are loading=lazy', () => {
+        for (const img of imgs.slice(1)) expect(img.getAttribute('loading')).toBe('lazy');
+      });
+      it('has no iframe', () => {
+        expect(root.querySelectorAll('iframe').length).toBe(0);
+      });
+      it('links the svg favicon', () => {
+        const l = root.querySelector('link[rel="icon"]');
+        expect(l?.getAttribute('href')).toBe('/favicon.svg');
+        expect(l?.getAttribute('type')).toBe('image/svg+xml');
+      });
+    });
+  }
+
+  for (const svc of SERVICES) {
+    it(`${svc.path} has at least 3 images`, () => {
+      const page = pages.find((p) => p.file.replace(DIST, '').split(sep).join('/') === svc.path + 'index.html')!;
+      expect(page.root.querySelectorAll('img').length).toBeGreaterThanOrEqual(3);
+    });
+  }
+
+  it('home hero image is eager with fetchpriority=high and a srcset', () => {
+    const home = pages.find((p) => isHome(p.file))!;
+    const img = home.root.querySelector('[data-section="hero"] img')!;
+    expect(img).toBeTruthy();
+    expect(img.getAttribute('loading')).toBe('eager');
+    expect(img.getAttribute('fetchpriority')).toBe('high');
+    expect(img.getAttribute('srcset')).toBeTruthy();
+  });
+
+  it('while photosAreReal is false, home work section has no img and schema has no image', () => {
+    expect(site.photosAreReal).toBe(false);
+    const home = pages.find((p) => isHome(p.file))!;
+    expect(home.root.querySelectorAll('[data-section=work] img').length).toBe(0);
+    const biz = home.root
+      .querySelectorAll('script[type="application/ld+json"]')
+      .map((s) => JSON.parse(s.text))
+      .find((j) => j['@type'] === 'HomeAndConstructionBusiness');
+    expect(biz.image).toBeUndefined();
+  });
+
+  it('og:image is an absolute raster url that exists in dist', () => {
+    for (const { root } of pages) {
+      const u = root.querySelector('meta[property="og:image"]')!.getAttribute('content')!;
+      expect(u.startsWith('https://shabakhamam.online/')).toBe(true);
+      expect(u).toMatch(/\.(jpg|png)$/);
+      expect(existsSync(join(DIST, new URL(u).pathname))).toBe(true);
+    }
+  });
+
+  it('dist has no file over 25 MiB and no video files', () => {
+    const all = (dir: string): string[] =>
+      readdirSync(dir).flatMap((n) => {
+        const p = join(dir, n);
+        return statSync(p).isDirectory() ? all(p) : [p];
+      });
+    for (const f of all(DIST)) {
+      expect(statSync(f).size).toBeLessThanOrEqual(25 * 1024 * 1024);
+      expect(f).not.toMatch(/\.(mp4|mov|webm|avi|mkv|m4v)$/i);
+    }
   });
 });

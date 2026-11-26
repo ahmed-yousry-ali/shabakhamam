@@ -6,6 +6,8 @@ export interface SiteConfig {
   /** GA4 measurement id, e.g. G-XXXXXXX. Must be set before production deploy. */
   ga4Id: string | null;
   defaultWhatsAppMessage: string;
+  /** false while the site shows illustrations; set true after real photos are added (see docs/PHOTOS.md). */
+  photosAreReal: boolean;
 }
 
 export const site: SiteConfig = {
@@ -14,4 +16,5 @@ export const site: SiteConfig = {
   whatsappNumber: null,
   ga4Id: null,
   defaultWhatsAppMessage: 'السلام عليكم، أبغى أستفسر عن طارد الحمام',
+  photosAreReal: false,
 };

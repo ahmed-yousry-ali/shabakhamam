@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600" width="800" height="600">
+<defs>
+<pattern id="net" width="14" height="14" patternUnits="userSpaceOnUse"><path d="M0 0H14M0 0V14" stroke="#1f3a4d" stroke-width="1.6" fill="none"/></pattern>
+</defs>
+<rect width="800" height="600" fill="#f1ebdf"/><rect width="800" height="40" fill="#e6dcc8"/><rect x="220" y="100" width="360" height="380" rx="4" fill="#9fc0d0" stroke="#1f3a4d" stroke-width="5"/><path d="M400 100V480M220 290H580" stroke="#1f3a4d" stroke-width="3"/><rect x="214" y="94" width="372" height="392" fill="url(#net)" opacity="0.75" stroke="#1f3a4d" stroke-width="3"/><rect x="190" y="490" width="420" height="22" fill="#1f3a4d"/>
+</svg>
