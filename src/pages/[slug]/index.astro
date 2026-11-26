@@ -1,0 +1,149 @@
+---
+import { getCollection, render } from 'astro:content';
+import { Image } from 'astro:assets';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WhatsAppButton from '../../components/WhatsAppButton.astro';
+import ProcessSteps from '../../components/ProcessSteps.astro';
+import ServiceAreas from '../../components/ServiceAreas.astro';
+import Faq from '../../components/Faq.astro';
+import RelatedServices from '../../components/RelatedServices.astro';
+import { site } from '../../config/site';
+import { serviceSchema, faqSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('services');
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+const { Content } = await render(entry);
+const path = `/${d.slug}/`;
+const url = site.url + path;
+
+const schema = [
+  serviceSchema({ name: d.h1, description: d.metaDescription, url }),
+  faqSchema(d.faqs),
+  breadcrumbSchema([
+    { name: 'الرئيسية', url: site.url + '/' },
+    { name: d.cardTitle, url },
+  ]),
+];
+---
+<BaseLayout
+  title={d.title}
+  description={d.metaDescription}
+  path={path}
+  schema={schema}
+  service={d.serviceKey}
+  whatsappMessage={d.whatsappMessage}
+>
+  <div class="container page">
+    <nav class="crumbs" aria-label="مسار التنقل">
+      <ol>
+        <li><a href="/">الرئيسية</a></li>
+        <li aria-current="page">{d.cardTitle}</li>
+      </ol>
+    </nav>
+
+    <h1>{d.h1}</h1>
+
+    <div class="prose">
+      <Content />
+    </div>
+
+    <WhatsAppButton message={d.whatsappMessage} service={d.serviceKey} position="service" label="تواصل معنا واتساب" />
+
+    {d.photos.length > 0 && (
+      <section class="photos" aria-label="صور من أعمالنا">
+        {d.photos.map((p) => (
+          <Image src={p.src} alt={p.alt} widths={[400, 800]} sizes="(min-width: 48rem) 22rem, 100vw" loading="lazy" />
+        ))}
+      </section>
+    )}
+
+    {d.youtubeId && (
+      <section class="video" aria-label="فيديو">
+        <iframe
+          src={`https://www.youtube-nocookie.com/embed/${d.youtubeId}`}
+          title={d.cardTitle}
+          loading="lazy"
+          allow="encrypted-media; picture-in-picture"
+          allowfullscreen
+        ></iframe>
+      </section>
+    )}
+
+    <ProcessSteps />
+    <ServiceAreas />
+    <Faq items={d.faqs} />
+
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">جاهز تبدأ؟</h2>
+      <p>أرسل لنا رسالة على واتساب وأخبرنا بنوع المكان وحيّك، ونتفق معك على موعد للمعاينة.</p>
+      <WhatsAppButton message={d.whatsappMessage} service={d.serviceKey} position="service" label="تواصل معنا واتساب" />
+    </section>
+
+    <RelatedServices currentSlug={d.slug} />
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: 1.25rem 1rem;
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .crumbs li + li::before {
+    content: '‹';
+    margin-inline-end: 0.25rem;
+  }
+  .prose {
+    max-width: 46rem;
+    margin-block-end: 1.5rem;
+  }
+  .prose :global(h2) {
+    margin-block-start: 1.75rem;
+  }
+  .prose :global(ul) {
+    padding-inline-start: 1.25rem;
+  }
+  .photos {
+    display: grid;
+    gap: 0.75rem;
+    margin-block: 2rem;
+  }
+  .photos :global(img) {
+    width: 100%;
+    border-radius: var(--radius);
+  }
+  .video iframe {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    border: 0;
+    border-radius: var(--radius);
+  }
+  .video {
+    margin-block: 2rem;
+  }
+  .cta {
+    margin-block: 2.5rem;
+    padding: 1.5rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  @media (min-width: 48rem) {
+    .photos {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

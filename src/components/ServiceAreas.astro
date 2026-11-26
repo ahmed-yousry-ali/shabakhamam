@@ -1,0 +1,50 @@
+---
+import { areas } from '../config/areas';
+---
+<section class="areas" aria-labelledby="areas-title">
+  <h2 id="areas-title">مناطق الخدمة في مدينة الرياض</h2>
+  <p>نخدم أحياء مدينة الرياض في مختلف الجهات، ومن الأحياء المعروفة:</p>
+  <dl>
+    {areas.map((a) => (
+      <div class="dir">
+        <dt>{a.direction}</dt>
+        <dd>{a.districts.join('، ')}</dd>
+      </div>
+    ))}
+  </dl>
+  <p class="note">إذا كان حيّك غير مذكور فراسلنا على واتساب واسألنا عن موقعك.</p>
+</section>
+
+<style>
+  .areas {
+    margin-block: 2.5rem;
+  }
+  dl {
+    margin: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .dir {
+    padding: 0.8rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  dt {
+    font-weight: 700;
+    color: var(--brand);
+  }
+  dd {
+    margin: 0;
+    color: var(--ink-soft);
+  }
+  .note {
+    margin-block: 1rem 0;
+    color: var(--ink-soft);
+  }
+  @media (min-width: 48rem) {
+    dl {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
-import { join } from 'node:path';
+import { join, sep } from 'node:path';
 import { parse } from 'node-html-parser';
 
 const DIST = join(process.cwd(), 'dist');
@@ -53,8 +53,65 @@ describe('dist html', () => {
     });
   }
 
+  it('no built html references Google Fonts hosts', () => {
+    for (const p of pages) {
+      expect(p.raw).not.toContain('fonts.gstatic.com');
+      expect(p.raw).not.toContain('fonts.googleapis.com');
+    }
+  });
+
   it('titles are unique across pages', () => {
     const titles = pages.map((p) => p.root.querySelector('title')?.text.trim());
     expect(new Set(titles).size).toBe(titles.length);
   });
 });
+
+const SERVICES = [
+  { path: '/balcony-pigeon-net/', key: 'balcony', waWord: 'للبلكونة', others: ['/window-pigeon-net/', '/roof-pigeon-spikes/'] },
+  { path: '/window-pigeon-net/', key: 'window', waWord: 'للشبابيك', others: ['/balcony-pigeon-net/', '/roof-pigeon-spikes/'] },
+  { path: '/roof-pigeon-spikes/', key: 'roof', waWord: 'للسطح', others: ['/balcony-pigeon-net/', '/window-pigeon-net/'] },
+];
+
+function jsonLdTypes(root: ReturnType<typeof parse>): string[] {
+  return root
+    .querySelectorAll('script[type="application/ld+json"]')
+    .map((s) => JSON.parse(s.text)['@type']);
+}
+
+for (const svc of SERVICES) {
+  describe(`service page ${svc.path}`, () => {
+    const page = pages.find((p) => p.file.replace(DIST, '').split(sep).join('/') === svc.path + 'index.html');
+
+    it('exists', () => {
+      expect(page).toBeTruthy();
+    });
+    it('has Service, FAQPage and BreadcrumbList JSON-LD', () => {
+      const types = jsonLdTypes(page!.root);
+      expect(types).toContain('Service');
+      expect(types).toContain('FAQPage');
+      expect(types).toContain('BreadcrumbList');
+    });
+    it('puts FAQ answers inside <details>', () => {
+      expect(page!.root.querySelectorAll('details').length).toBeGreaterThanOrEqual(3);
+    });
+    it('every a[data-wa] has the service id and the service text', () => {
+      const links = page!.root.querySelectorAll('a[data-wa]');
+      expect(links.length).toBeGreaterThan(0);
+      for (const a of links) {
+        expect(a.getAttribute('data-service')).toBe(svc.key);
+        const text = new URL(a.getAttribute('href')!).searchParams.get('text') ?? '';
+        expect(text).toContain(svc.waWord);
+      }
+    });
+    it('links to the other two services', () => {
+      const hrefs = page!.root.querySelectorAll('a').map((a) => a.getAttribute('href'));
+      for (const o of svc.others) expect(hrefs).toContain(o);
+    });
+    it('mentions مدينة الرياض', () => {
+      expect(page!.root.text).toContain('مدينة الرياض');
+    });
+    it('has visible breadcrumbs', () => {
+      expect(page!.root.querySelector('nav[aria-label="مسار التنقل"]')).toBeTruthy();
+    });
+  });
+}
