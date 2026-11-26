@@ -9,7 +9,7 @@
   --bg: #faf8f4;
   --surface: #ffffff;
   --line: #e3ded4;
-  --wa: #128c4a; /* WhatsApp green: WhatsApp CTAs only */
+  --wa: #0e7a3e; /* WhatsApp green: WhatsApp CTAs only. White text 5.42:1 (WCAG AA) */
   --wa-dark: #0e7039;
   --radius: 0.75rem;
   --container: 70rem;
