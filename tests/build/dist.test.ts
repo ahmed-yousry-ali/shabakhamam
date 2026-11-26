@@ -149,6 +149,25 @@ describe('home page /', () => {
     const order = home!.root.querySelectorAll('[data-section]').map((s) => s.getAttribute('data-section'));
     expect(order).toEqual(['hero', 'work', 'services', 'process', 'areas', 'faq', 'cta']);
   });
+  it('has the exact title', () => {
+    expect(home!.root.querySelector('title')?.text.trim()).toBe('طارد الحمام بالرياض – شبك وسلك شوك | شبك حمام الرياض');
+  });
+  it('meta description is 120 to 170 chars', () => {
+    const len = home!.root.querySelector('meta[name="description"]')!.getAttribute('content')!.trim().length;
+    expect(len).toBeGreaterThanOrEqual(120);
+    expect(len).toBeLessThanOrEqual(170);
+  });
+  it('meta descriptions are unique across pages', () => {
+    const d = pages.map((p) => p.root.querySelector('meta[name="description"]')?.getAttribute('content')?.trim());
+    expect(new Set(d).size).toBe(d.length);
+  });
+  it('main has 400 to 900 Arabic words', () => {
+    const main = parse(home!.raw.match(/<main[\s\S]*<\/main>/)![0]);
+    main.querySelectorAll('script, style').forEach((n) => n.remove());
+    const words = main.text.split(/\s+/).filter((t) => /[؀-ۿ]/.test(t));
+    expect(words.length).toBeGreaterThanOrEqual(400);
+    expect(words.length).toBeLessThanOrEqual(900);
+  });
   it('has 4 to 6 FAQ items', () => {
     const n = home!.root.querySelectorAll('details').length;
     expect(n).toBeGreaterThanOrEqual(4);
