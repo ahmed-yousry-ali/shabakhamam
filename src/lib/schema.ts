@@ -4,8 +4,12 @@ import { normalizeSaudiMobile } from './phone';
 export type ConfirmedFacts = { openingHours?: string; priceRange?: string };
 
 const CONTEXT = 'https://schema.org';
-const BUSINESS_ID = `${site.url}/#business`;
 const AREA_SERVED = { '@type': 'City', name: 'الرياض' };
+
+/** Shared entity id so LocalBusiness and Service reference the same node. */
+export function businessId(cfg: SiteConfig = site): string {
+  return `${cfg.url}/#business`;
+}
 
 export function localBusinessSchema(
   opts: { images: string[]; facts: ConfirmedFacts },
@@ -14,7 +18,7 @@ export function localBusinessSchema(
   const schema: Record<string, unknown> = {
     '@context': CONTEXT,
     '@type': 'HomeAndConstructionBusiness',
-    '@id': `${cfg.url}/#business`,
+    '@id': businessId(cfg),
     name: cfg.name,
     url: cfg.url,
   };
@@ -43,14 +47,17 @@ export function localBusinessSchema(
   return schema;
 }
 
-export function serviceSchema(s: { name: string; description: string; url: string }): object {
+export function serviceSchema(
+  s: { name: string; description: string; url: string },
+  cfg: SiteConfig = site,
+): object {
   return {
     '@context': CONTEXT,
     '@type': 'Service',
     name: s.name,
     description: s.description,
     url: s.url,
-    provider: { '@id': BUSINESS_ID },
+    provider: { '@id': businessId(cfg) },
     areaServed: AREA_SERVED,
   };
 }

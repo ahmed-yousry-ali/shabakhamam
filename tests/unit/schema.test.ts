@@ -62,6 +62,23 @@ describe('serviceSchema', () => {
   });
 });
 
+describe('entity linking with config override', () => {
+  it('Service provider @id matches LocalBusiness @id for an overridden url', () => {
+    const cfg: SiteConfig = { ...site, url: 'https://staging.example.test' };
+    const business = localBusinessSchema({ images: [], facts: {} }, cfg) as any;
+    const service = serviceSchema(
+      {
+        name: 'خدمة',
+        description: 'وصف',
+        url: 'https://staging.example.test/services/x',
+      },
+      cfg,
+    ) as any;
+    expect(business['@id']).toBe('https://staging.example.test/#business');
+    expect(service.provider['@id']).toBe(business['@id']);
+  });
+});
+
 describe('faqSchema', () => {
   it('maps each item to a Question with an acceptedAnswer', () => {
     const s = faqSchema([
