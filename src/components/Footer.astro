@@ -1,0 +1,44 @@
+---
+import { site } from '../config/site';
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  message: string;
+  service: string;
+}
+const { message, service } = Astro.props;
+---
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div>
+      <p class="footer-name">{site.name}</p>
+      <p class="footer-area">نخدم جميع أحياء مدينة الرياض</p>
+    </div>
+    <WhatsAppButton message={message} service={service} position="footer" />
+  </div>
+</footer>
+
+<style>
+  .site-footer {
+    margin-block-start: 3rem;
+    padding-block: 2rem;
+    background: var(--brand);
+    color: #fff;
+  }
+  .footer-inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1.25rem;
+  }
+  .footer-name {
+    margin: 0;
+    font-weight: 800;
+    font-size: 1.15rem;
+  }
+  .footer-area {
+    margin: 0.25rem 0 0;
+    opacity: 0.85;
+  }
+</style>

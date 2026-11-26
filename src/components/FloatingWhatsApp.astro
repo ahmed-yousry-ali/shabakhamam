@@ -1,0 +1,25 @@
+---
+import WhatsAppButton from './WhatsAppButton.astro';
+
+interface Props {
+  message: string;
+  service: string;
+}
+const { message, service } = Astro.props;
+---
+<div class="floating-wa">
+  <WhatsAppButton message={message} service={service} position="floating" label="واتساب" />
+</div>
+
+<style>
+  .floating-wa {
+    position: fixed;
+    inset-block-end: 1rem;
+    /* RTL: inline-end is the left edge, away from the primary reading edge */
+    inset-inline-end: 1rem;
+    z-index: 50;
+  }
+  .floating-wa :global(.wa-btn) {
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.28);
+  }
+</style>

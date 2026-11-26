@@ -1,0 +1,71 @@
+---
+import '../styles/global.css';
+import { site } from '../config/site';
+import { isValidGa4Id } from '../lib/validate-config';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import FloatingWhatsApp from '../components/FloatingWhatsApp.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  ogImage?: string;
+  schema?: object[];
+  service?: 'general' | 'balcony' | 'window' | 'roof';
+  whatsappMessage?: string;
+}
+
+const {
+  title,
+  description,
+  path,
+  ogImage = '/og-default.jpg',
+  schema = [],
+  service = 'general',
+  whatsappMessage = site.defaultWhatsAppMessage,
+} = Astro.props;
+
+const canonical = site.url + path;
+const image = ogImage.startsWith('http') ? ogImage : site.url + ogImage;
+const ga4Id = isValidGa4Id(site.ga4Id) ? site.ga4Id : undefined;
+// Escape "<" so JSON-LD can never close the script tag.
+const jsonLd = (obj: object) => JSON.stringify(obj).replace(/</g, '\\u003c');
+---
+<!doctype html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <meta name="theme-color" content="#1f3a4d" />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="ar_SA" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={image} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={image} />
+    {schema.map((s) => <script type="application/ld+json" set:html={jsonLd(s)} />)}
+  </head>
+  <body data-ga4={ga4Id}>
+    <Header />
+    <main>
+      <slot />
+    </main>
+    <Footer message={whatsappMessage} service={service} />
+    <FloatingWhatsApp message={whatsappMessage} service={service} />
+    <script>
+      import { initWhatsAppTracking, loadGa4 } from '../scripts/analytics';
+      initWhatsAppTracking(document, window as unknown as { gtag?: (...a: unknown[]) => void });
+      const id = document.body.dataset.ga4;
+      if (id) loadGa4(id, document, window);
+    </script>
+  </body>
+</html>

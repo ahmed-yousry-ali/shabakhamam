@@ -1,0 +1,50 @@
+---
+import { whatsappHref } from '../lib/whatsapp';
+
+interface Props {
+  message: string;
+  service: string;
+  position: 'hero' | 'service' | 'floating' | 'footer';
+  label?: string;
+  class?: string;
+}
+const { message, service, position, label = 'تواصل عبر واتساب', class: className } = Astro.props;
+---
+<a
+  class:list={['wa-btn', className]}
+  href={whatsappHref(message)}
+  data-wa
+  data-service={service}
+  data-position={position}
+  rel="noopener"
+>
+  <svg class="wa-icon" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+    <path fill="currentColor" d="M12.04 2a9.9 9.9 0 0 0-8.5 14.9L2 22l5.25-1.37A9.9 9.9 0 1 0 12.04 2Zm0 1.8a8.1 8.1 0 0 1 0 16.2 8 8 0 0 1-4.13-1.14l-.3-.18-3.1.8.83-3.03-.2-.31A8.1 8.1 0 0 1 12.04 3.8Zm-3.1 3.9c-.17 0-.45.06-.69.32-.23.26-.9.88-.9 2.15s.92 2.5 1.05 2.67c.13.17 1.8 2.88 4.45 3.92 2.2.87 2.65.7 3.13.65.48-.04 1.55-.63 1.77-1.24.22-.6.22-1.13.15-1.24-.06-.1-.23-.17-.49-.3-.26-.13-1.55-.77-1.8-.85-.24-.09-.41-.13-.58.13-.17.26-.67.85-.82 1.02-.15.18-.3.2-.56.07-.26-.13-1.1-.4-2.1-1.3-.77-.69-1.3-1.55-1.45-1.8-.15-.26-.02-.4.11-.53.12-.12.26-.3.4-.46.12-.15.17-.26.26-.43.08-.17.04-.33-.02-.46-.07-.13-.58-1.4-.8-1.92-.2-.5-.42-.43-.58-.44h-.5Z"/>
+  </svg>
+  <span>{label}</span>
+</a>
+
+<style>
+  .wa-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 3rem;
+    padding: 0.6rem 1.25rem;
+    border-radius: 999px;
+    background: var(--wa);
+    color: #fff;
+    font-weight: 700;
+    text-decoration: none;
+    line-height: 1.2;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.15);
+    transition: background-color 0.15s;
+  }
+  .wa-btn:hover {
+    background: var(--wa-dark);
+  }
+  .wa-icon {
+    flex: none;
+  }
+</style>

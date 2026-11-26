@@ -29,3 +29,14 @@ describe('validateSiteConfig', () => {
     expect(validateSiteConfig({ ...site, whatsappNumber: null }, { production: false })).toEqual([]);
   });
 });
+
+describe('validateSiteConfig ga4Id format', () => {
+  for (const bad of ['', 'TODO', 'g-abc123', 'UA-123']) {
+    it(`production rejects ga4Id "${bad}"`, () => {
+      expect(
+        validateSiteConfig({ ...site, whatsappNumber: '0512345678', ga4Id: bad }, { production: true })
+          .length,
+      ).toBeGreaterThan(0);
+    });
+  }
+});

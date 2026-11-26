@@ -8,13 +8,17 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:dist": "astro build && vitest run --config vitest.dist.config.ts"
   },
   "dependencies": {
+    "@fontsource/cairo": "^5.3.0",
     "astro": "^7.4.13"
   },
   "devDependencies": {
     "@types/node": "^24.19.4",
+    "happy-dom": "^21.0.4",
+    "node-html-parser": "^9.0.7",
     "typescript": "^5.9.3",
     "vitest": "^5.1.2"
   }
