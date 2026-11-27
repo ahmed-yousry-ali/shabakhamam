@@ -95,3 +95,27 @@ export function breadcrumbSchema(items: { name: string; url: string }[]): object
     })),
   };
 }
+
+export function articleSchema(
+  a: { headline: string; description: string; url: string; datePublished: string; dateModified?: string },
+  cfg: SiteConfig = site,
+): object {
+  const publisher = {
+    '@type': 'HomeAndConstructionBusiness',
+    '@id': businessId(cfg),
+    name: cfg.name,
+    url: cfg.url,
+  };
+  return {
+    '@context': CONTEXT,
+    '@type': 'BlogPosting',
+    headline: a.headline,
+    description: a.description,
+    inLanguage: 'ar',
+    datePublished: a.datePublished,
+    dateModified: a.dateModified ?? a.datePublished,
+    mainEntityOfPage: { '@type': 'WebPage', '@id': a.url },
+    author: publisher,
+    publisher,
+  };
+}

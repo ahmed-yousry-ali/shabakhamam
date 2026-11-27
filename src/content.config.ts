@@ -24,4 +24,21 @@ const services = defineCollection({
     }),
 });
 
-export const collections = { services };
+const articles = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/articles' }),
+  schema: z.object({
+    slug: z.string(),
+    title: z.string(),
+    metaDescription: z.string().min(120).max(170),
+    h1: z.string(),
+    excerpt: z.string(),
+    datePublished: z.coerce.date(),
+    dateModified: z.coerce.date().optional(),
+    service: z.enum(['general', 'balcony', 'window', 'roof']),
+    whatsappMessage: z.string(),
+    relatedServices: z.array(z.string()).min(1),
+    faqs: z.array(z.object({ q: z.string(), a: z.string() })).min(4).max(8),
+  }),
+});
+
+export const collections = { services, articles };

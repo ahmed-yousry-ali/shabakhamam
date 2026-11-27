@@ -15,6 +15,7 @@ const phone = site.whatsappNumber ? formatSaudiDisplay(site.whatsappNumber) : nu
     <div>
       <p class="footer-name">{site.name}</p>
       <p class="footer-area">نخدم جميع أحياء مدينة الرياض</p>
+      <p class="footer-links"><a href="/blog/">المقالات</a></p>
       {phone && <p class="footer-phone"><a href={`tel:+${phone.replace(/\D/g, '')}`} dir="ltr">{phone}</a></p>}
     </div>
     <WhatsAppButton message={message} service={service} position="footer" />
@@ -43,6 +44,12 @@ const phone = site.whatsappNumber ? formatSaudiDisplay(site.whatsappNumber) : nu
   .footer-area {
     margin: 0.25rem 0 0;
     opacity: 0.85;
+  }
+  .footer-links {
+    margin: 0.25rem 0 0;
+  }
+  .footer-links a {
+    color: inherit;
   }
   .footer-phone {
     margin: 0.25rem 0 0;

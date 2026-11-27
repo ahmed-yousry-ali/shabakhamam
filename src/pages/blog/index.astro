@@ -1,0 +1,100 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { site } from '../../config/site';
+import { breadcrumbSchema } from '../../lib/schema';
+
+const articles = (await getCollection('articles')).sort(
+  (a, b) => b.data.datePublished.getTime() - a.data.datePublished.getTime(),
+);
+const path = '/blog/';
+const schema = [
+  breadcrumbSchema([
+    { name: 'الرئيسية', url: site.url + '/' },
+    { name: 'المقالات', url: site.url + path },
+  ]),
+];
+const fmt = (d: Date) =>
+  d.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' });
+---
+<BaseLayout
+  title="مقالات عن طارد الحمام في الرياض | شبك حمام الرياض"
+  description="مقالات عملية عن طارد الحمام في الرياض: أسعار الشبك، الفرق بين الشبك وسلك الشوك، ومنع الحمام من التعشيش في المكيف، مكتوبة بوضوح قبل ما تقرر."
+  path={path}
+  schema={schema}
+>
+  <div class="container page">
+    <nav class="crumbs" aria-label="مسار التنقل">
+      <ol>
+        <li><a href="/">الرئيسية</a></li>
+        <li aria-current="page">المقالات</li>
+      </ol>
+    </nav>
+
+    <h1>مقالات عن طارد الحمام في الرياض</h1>
+    <p class="lead">أسئلة نسمعها من الناس قبل ما يقررون: كم السعر، شبك أو أشواك، وكيف نمنع الحمام من المكيف.</p>
+
+    <ul class="cards">
+      {articles.map((a) => (
+        <li>
+          <h2><a href={`/blog/${a.data.slug}/`}>{a.data.h1}</a></h2>
+          <p>{a.data.excerpt}</p>
+          <time datetime={a.data.datePublished.toISOString().slice(0, 10)}>{fmt(a.data.datePublished)}</time>
+        </li>
+      ))}
+    </ul>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: 1.25rem 1rem;
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .crumbs li + li::before {
+    content: '‹';
+    margin-inline-end: 0.25rem;
+  }
+  .lead {
+    max-width: 46rem;
+    color: var(--ink-soft);
+  }
+  .cards {
+    list-style: none;
+    margin: 1.5rem 0 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+  .cards li {
+    padding: 1.1rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .cards h2 {
+    font-size: 1.2rem;
+    margin-block-end: 0.4rem;
+  }
+  .cards p {
+    margin: 0 0 0.5rem;
+  }
+  .cards time {
+    color: var(--ink-soft);
+    font-size: 0.9rem;
+  }
+  @media (min-width: 48rem) {
+    .cards {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

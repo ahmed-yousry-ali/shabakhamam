@@ -4,6 +4,7 @@ import {
   serviceSchema,
   faqSchema,
   breadcrumbSchema,
+  articleSchema,
 } from '../../src/lib/schema';
 import { site, type SiteConfig } from '../../src/config/site';
 import { confirmedFacts } from '../../src/config/facts';
@@ -133,5 +134,35 @@ describe('breadcrumbSchema', () => {
       name: 'الرئيسية',
       item: 'https://shabakhamam.online/',
     });
+  });
+});
+
+describe('articleSchema', () => {
+  const a = {
+    headline: 'عنوان المقال',
+    description: 'وصف المقال',
+    url: 'https://shabakhamam.online/blog/x/',
+    datePublished: '2026-11-27',
+  };
+
+  it('builds a BlogPosting in Arabic with the business as author and publisher', () => {
+    const s = articleSchema(a) as any;
+    expect(s['@context']).toBe('https://schema.org');
+    expect(s['@type']).toBe('BlogPosting');
+    expect(s.headline).toBe('عنوان المقال');
+    expect(s.description).toBe('وصف المقال');
+    expect(s.inLanguage).toBe('ar');
+    expect(s.mainEntityOfPage).toEqual({ '@type': 'WebPage', '@id': a.url });
+    for (const who of [s.author, s.publisher]) {
+      expect(who['@id']).toBe(BUSINESS_ID);
+      expect(who.name).toBe('شبك حمام الرياض');
+      expect(who.url).toBe('https://shabakhamam.online');
+    }
+  });
+
+  it('defaults dateModified to datePublished and honours an explicit one', () => {
+    expect((articleSchema(a) as any).dateModified).toBe('2026-11-27');
+    expect((articleSchema({ ...a, dateModified: '2026-12-01' }) as any).dateModified).toBe('2026-12-01');
+    expect((articleSchema(a) as any).datePublished).toBe('2026-11-27');
   });
 });

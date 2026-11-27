@@ -1,0 +1,189 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import WhatsAppButton from '../../components/WhatsAppButton.astro';
+import Faq from '../../components/Faq.astro';
+import { site } from '../../config/site';
+import { articleSchema, faqSchema, breadcrumbSchema } from '../../lib/schema';
+
+export async function getStaticPaths() {
+  const entries = await getCollection('articles');
+  return entries.map((entry) => ({ params: { slug: entry.data.slug }, props: { entry } }));
+}
+
+const { entry } = Astro.props;
+const d = entry.data;
+await render(entry);
+const path = `/blog/${d.slug}/`;
+const url = site.url + path;
+const day = (date: Date) => date.toISOString().slice(0, 10);
+const shown = d.datePublished.toLocaleDateString('ar-SA', {
+  year: 'numeric',
+  month: 'long',
+  day: 'numeric',
+  timeZone: 'UTC',
+});
+
+// The article body marks the mid-article button with a "[[CTA]]" paragraph.
+const [before, after = ''] = (entry.rendered?.html ?? '').split('<p>[[CTA]]</p>');
+
+const services = await getCollection('services');
+const related = d.relatedServices
+  .map((s) => services.find((e) => e.data.slug === s)?.data)
+  .filter((s): s is NonNullable<typeof s> => Boolean(s));
+
+const schema = [
+  articleSchema({
+    headline: d.h1,
+    description: d.metaDescription,
+    url,
+    datePublished: day(d.datePublished),
+    dateModified: d.dateModified ? day(d.dateModified) : undefined,
+  }),
+  faqSchema(d.faqs),
+  breadcrumbSchema([
+    { name: 'الرئيسية', url: site.url + '/' },
+    { name: 'المقالات', url: site.url + '/blog/' },
+    { name: d.h1, url },
+  ]),
+];
+---
+<BaseLayout
+  title={d.title}
+  description={d.metaDescription}
+  path={path}
+  schema={schema}
+  service={d.service}
+  whatsappMessage={d.whatsappMessage}
+>
+  <div class="container page">
+    <nav class="crumbs" aria-label="مسار التنقل">
+      <ol>
+        <li><a href="/">الرئيسية</a></li>
+        <li><a href="/blog/">المقالات</a></li>
+        <li aria-current="page">{d.h1}</li>
+      </ol>
+    </nav>
+
+    <article>
+      <h1>{d.h1}</h1>
+      <p class="date"><time datetime={day(d.datePublished)}>{shown}</time></p>
+
+      <div class="prose" set:html={before} />
+      {after && (
+        <div class="mid-cta">
+          <p>تبغى رأينا في مكانك؟ أرسل صورة على واتساب.</p>
+          <WhatsAppButton message={d.whatsappMessage} service={d.service} position="service" label="تواصل معنا واتساب" />
+        </div>
+      )}
+      {after && <div class="prose" set:html={after} />}
+    </article>
+
+    <Faq items={d.faqs} />
+
+    <section class="cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">جاهز تبدأ؟</h2>
+      <p>أرسل لنا رسالة على واتساب وأخبرنا بنوع المكان وحيّك، ونتفق معك على موعد للمعاينة المجانية.</p>
+      <WhatsAppButton message={d.whatsappMessage} service={d.service} position="service" label="تواصل معنا واتساب" />
+    </section>
+
+    <section class="related" aria-labelledby="related-title">
+      <h2 id="related-title">الخدمات المرتبطة بالمقال</h2>
+      <ul>
+        {related.map((s) => (
+          <li>
+            <a href={`/${s.slug}/`}>{s.cardTitle}</a>
+            <span>{s.cardSummary}</span>
+          </li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</BaseLayout>
+
+<style>
+  .page {
+    padding-block: 1.25rem 1rem;
+  }
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem;
+    list-style: none;
+    margin: 0 0 1rem;
+    padding: 0;
+    font-size: 0.95rem;
+    color: var(--ink-soft);
+  }
+  .crumbs li + li::before {
+    content: '‹';
+    margin-inline-end: 0.25rem;
+  }
+  .date {
+    margin: 0 0 1.25rem;
+    color: var(--ink-soft);
+    font-size: 0.95rem;
+  }
+  .prose {
+    max-width: 46rem;
+  }
+  .prose :global(h2) {
+    margin-block-start: 1.75rem;
+  }
+  .prose :global(h3) {
+    margin-block-start: 1.25rem;
+    font-size: 1.15rem;
+  }
+  .prose :global(ul),
+  .prose :global(ol) {
+    padding-inline-start: 1.25rem;
+  }
+  .mid-cta {
+    max-width: 46rem;
+    margin-block: 1.75rem;
+    padding: 1.1rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .mid-cta p {
+    margin: 0 0 0.75rem;
+    font-weight: 700;
+  }
+  .cta {
+    margin-block: 2.5rem;
+    padding: 1.5rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .related {
+    margin-block: 2.5rem;
+  }
+  .related ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 0.75rem;
+  }
+  .related li {
+    display: grid;
+    gap: 0.15rem;
+    padding: 0.9rem 1rem;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .related a {
+    font-weight: 700;
+  }
+  .related span {
+    color: var(--ink-soft);
+  }
+  @media (min-width: 48rem) {
+    .related ul {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+</style>

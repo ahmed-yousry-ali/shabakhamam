@@ -121,6 +121,99 @@ for (const svc of SERVICES) {
   });
 }
 
+const ARTICLES = [
+  { slug: 'pigeon-net-prices-riyadh', service: 'general' },
+  { slug: 'pigeon-net-or-spikes', service: 'general' },
+  { slug: 'pigeons-ac-unit', service: 'balcony' },
+];
+const SERVICE_PATHS = SERVICES.map((s) => s.path);
+
+describe('blog index /blog/', () => {
+  const page = pages.find((p) => p.file.replace(DIST, '').split(sep).join('/') === '/blog/index.html');
+
+  it('exists with one h1 and a BreadcrumbList', () => {
+    expect(page).toBeTruthy();
+    expect(page!.root.querySelectorAll('h1').length).toBe(1);
+    expect(jsonLdTypes(page!.root)).toContain('BreadcrumbList');
+  });
+  it('lists every article', () => {
+    const hrefs = page!.root.querySelectorAll('a').map((a) => a.getAttribute('href'));
+    for (const a of ARTICLES) expect(hrefs).toContain(`/blog/${a.slug}/`);
+  });
+  it('meta description is 120 to 170 chars', () => {
+    const len = page!.root.querySelector('meta[name="description"]')!.getAttribute('content')!.trim().length;
+    expect(len).toBeGreaterThanOrEqual(120);
+    expect(len).toBeLessThanOrEqual(170);
+  });
+  it('footer links to the blog on every page', () => {
+    for (const p of pages) {
+      expect(p.root.querySelectorAll('footer a').map((a) => a.getAttribute('href')), p.file).toContain('/blog/');
+    }
+  });
+});
+
+for (const art of ARTICLES) {
+  describe(`article /blog/${art.slug}/`, () => {
+    const page = pages.find((p) => p.file.replace(DIST, '').split(sep).join('/') === `/blog/${art.slug}/index.html`);
+
+    it('exists with exactly one h1', () => {
+      expect(page).toBeTruthy();
+      expect(page!.root.querySelectorAll('h1').length).toBe(1);
+    });
+    it('has BlogPosting and BreadcrumbList JSON-LD', () => {
+      const types = jsonLdTypes(page!.root);
+      expect(types).toContain('BlogPosting');
+      expect(types).toContain('BreadcrumbList');
+      expect(types).toContain('FAQPage');
+    });
+    it('BlogPosting points at its own canonical url and the business', () => {
+      const post = page!.root
+        .querySelectorAll('script[type="application/ld+json"]')
+        .map((s) => JSON.parse(s.text))
+        .find((j) => j['@type'] === 'BlogPosting');
+      expect(post.mainEntityOfPage['@id']).toBe(`https://shabakhamam.online/blog/${art.slug}/`);
+      expect(post.author['@id']).toBe('https://shabakhamam.online/#business');
+      expect(post.publisher['@id']).toBe('https://shabakhamam.online/#business');
+    });
+    it('has visible breadcrumbs through the blog index', () => {
+      const nav = page!.root.querySelector('nav[aria-label="مسار التنقل"]')!;
+      expect(nav).toBeTruthy();
+      expect(nav.querySelectorAll('a').map((a) => a.getAttribute('href'))).toEqual(['/', '/blog/']);
+    });
+    it('links to at least one service page', () => {
+      const hrefs = page!.root.querySelectorAll('a').map((a) => a.getAttribute('href'));
+      expect(SERVICE_PATHS.some((s) => hrefs.includes(s))).toBe(true);
+    });
+    it('has FAQ in <details>', () => {
+      expect(page!.root.querySelectorAll('details').length).toBeGreaterThanOrEqual(4);
+    });
+    it('has 2+ in-content WhatsApp buttons plus floating and footer, all with the article service and message', () => {
+      const links = page!.root.querySelectorAll('a[data-wa]');
+      expect(links.filter((a) => a.getAttribute('data-position') === 'service').length).toBeGreaterThanOrEqual(2);
+      expect(links.map((a) => a.getAttribute('data-position'))).toEqual(
+        expect.arrayContaining(['service', 'floating', 'footer']),
+      );
+      const first = new URL(links[0].getAttribute('href')!).searchParams.get('text');
+      for (const a of links) {
+        expect(a.getAttribute('data-service')).toBe(art.service);
+        const text = new URL(a.getAttribute('href')!).searchParams.get('text') ?? '';
+        expect(text).toBe(first);
+        expect(text).toContain('قريت مقالكم');
+      }
+    });
+    it('body has no leftover CTA marker', () => {
+      expect(page!.raw).not.toContain('[[CTA]]');
+    });
+    it('main has 700 to 1400 Arabic words', () => {
+      const main = parse(page!.raw.match(/<main[\s\S]*<\/main>/)![0]);
+      main.querySelectorAll('script, style').forEach((n) => n.remove());
+      const words = main.text.split(/\s+/).filter((t) => /[؀-ۿ]/.test(t));
+      expect(words.length).toBeGreaterThanOrEqual(700);
+      expect(words.length).toBeLessThanOrEqual(1400);
+    });
+  });
+}
+
 describe('home page /', () => {
   const home = pages.find((p) => p.file.replace(DIST, '').split(sep).join('/') === '/index.html');
 
@@ -221,13 +314,17 @@ describe('sitemap', () => {
     'https://shabakhamam.online/balcony-pigeon-net/',
     'https://shabakhamam.online/window-pigeon-net/',
     'https://shabakhamam.online/roof-pigeon-spikes/',
+    'https://shabakhamam.online/blog/',
+    'https://shabakhamam.online/blog/pigeon-net-prices-riyadh/',
+    'https://shabakhamam.online/blog/pigeon-net-or-spikes/',
+    'https://shabakhamam.online/blog/pigeons-ac-unit/',
   ];
   const locs = (xml: string) => [...xml.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1].trim());
 
   it('sitemap-index.xml exists', () => {
     expect(existsSync(join(DIST, 'sitemap-index.xml'))).toBe(true);
   });
-  it('lists exactly the 4 indexable URLs with trailing slashes and no 404', () => {
+  it('lists exactly the 8 indexable URLs with trailing slashes and no 404', () => {
     const sitemapFiles = readdirSync(DIST).filter((n) => /^sitemap-\d+\.xml$/.test(n));
     expect(sitemapFiles.length).toBeGreaterThan(0);
     const urls = sitemapFiles.flatMap((n) => locs(readFileSync(join(DIST, n), 'utf8')));
