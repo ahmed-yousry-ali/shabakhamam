@@ -13,6 +13,7 @@ import { site } from '../config/site';
 import { homeIllustration } from '../config/illustrations';
 import { workPhotos } from '../lib/gallery';
 import { localBusinessSchema, faqSchema } from '../lib/schema';
+import { confirmedFacts } from '../config/facts';
 
 const homeFaqs = [
   {
@@ -25,7 +26,11 @@ const homeFaqs = [
   },
   {
     q: 'كم التكلفة؟',
-    a: 'تتغيّر حسب حجم الفتحات أو طول الحواف، وارتفاع الدور وسهولة الوصول، وهل في تنظيف قبل التركيب. ما نعطي رقماً من بعيد، نوضّحها بعد ما نشوف الصورة أو نعاين المكان.',
+    a: 'الشبك يبدأ من 20 ريال للمتر المربع، وسلك الشوك من 15 ريال للمتر الطولي. وبلكونة الشقة العادية غالباً بين 250 و700 ريال. هذي أرقام تقريبية والسعر النهائي بعد المعاينة، لأنه يتغيّر حسب المساحة أو الطول، والدور وصعوبة الوصول، وعدد الفتحات، وهل في أعشاش وفضلات قديمة.',
+  },
+  {
+    q: 'المعاينة مجانية؟ وفيه ضمان؟',
+    a: 'المعاينة مجانية داخل مدينة الرياض، وعلى التركيب ضمان سنة يغطي ثبات الشبك والأشواك. نشتغل من السبت إلى الخميس، من 8 صباحاً إلى 8 مساءً.',
   },
   {
     q: 'هل تخدمون حيّي؟',
@@ -44,7 +49,7 @@ const schemaImages = site.photosAreReal
   ? await Promise.all(realPhotos.map(async (p) => site.url + (await getImage({ src: p.src, width: 1200, format: 'webp' })).src))
   : [];
 
-const schema = [localBusinessSchema({ images: schemaImages, facts: {} }), faqSchema(homeFaqs)];
+const schema = [localBusinessSchema({ images: schemaImages, facts: confirmedFacts }), faqSchema(homeFaqs)];
 ---
 <BaseLayout
   title="طارد الحمام بالرياض – شبك وسلك شوك | شبك حمام الرياض"

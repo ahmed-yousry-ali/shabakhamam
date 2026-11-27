@@ -1,7 +1,8 @@
 import { site, type SiteConfig } from '../config/site';
 import { normalizeSaudiMobile } from './phone';
 
-export type ConfirmedFacts = { openingHours?: string; priceRange?: string };
+export type OpeningHours = { days: string[]; opens: string; closes: string };
+export type ConfirmedFacts = { openingHours?: OpeningHours; priceRange?: string };
 
 const CONTEXT = 'https://schema.org';
 const AREA_SERVED = { '@type': 'City', name: 'الرياض' };
@@ -34,9 +35,12 @@ export function localBusinessSchema(
   schema.areaServed = AREA_SERVED;
 
   if (opts.facts.openingHours) {
+    const { days, opens, closes } = opts.facts.openingHours;
     schema.openingHoursSpecification = {
       '@type': 'OpeningHoursSpecification',
-      description: opts.facts.openingHours,
+      dayOfWeek: days,
+      opens,
+      closes,
     };
   }
 

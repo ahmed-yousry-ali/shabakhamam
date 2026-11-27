@@ -6,6 +6,7 @@ import {
   breadcrumbSchema,
 } from '../../src/lib/schema';
 import { site, type SiteConfig } from '../../src/config/site';
+import { confirmedFacts } from '../../src/config/facts';
 
 const BUSINESS_ID = 'https://shabakhamam.online/#business';
 
@@ -28,8 +29,22 @@ describe('localBusinessSchema', () => {
   });
 
   it('includes priceRange when facts provide it', () => {
-    const s = localBusinessSchema({ images: [], facts: { priceRange: '$$' } }) as any;
-    expect(s.priceRange).toBe('$$');
+    const s = localBusinessSchema({ images: [], facts: { priceRange: '15–700 ريال' } }) as any;
+    expect(s.priceRange).toBe('15–700 ريال');
+  });
+
+  it('emits structured openingHoursSpecification when facts provide hours', () => {
+    const s = localBusinessSchema({
+      images: [],
+      facts: confirmedFacts,
+    }) as any;
+    expect(s.openingHoursSpecification).toEqual({
+      '@type': 'OpeningHoursSpecification',
+      dayOfWeek: ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday'],
+      opens: '08:00',
+      closes: '20:00',
+    });
+    expect(s.priceRange).toBe('15–700 ريال');
   });
 
   it('omits telephone when site.whatsappNumber is null (repo default)', () => {
