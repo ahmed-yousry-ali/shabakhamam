@@ -29,3 +29,13 @@ export function formatSaudiDisplay(number: string): string {
   const n = normalizeSaudiMobile(number);
   return `+966 ${n.slice(3, 5)} ${n.slice(5, 8)} ${n.slice(8)}`;
 }
+
+/** Normalizes any international number (`+20 120...`, `0020...`) to bare digits; throws if not 10–15 digits. */
+export function normalizeInternational(input: string): string {
+  let digits = input.replace(/[\s-]/g, '').replace(/^\+/, '');
+  if (digits.startsWith('00')) digits = digits.slice(2);
+  if (!/^[1-9]\d{9,14}$/.test(digits)) {
+    throw new Error(`Invalid international number: "${input}"`);
+  }
+  return digits;
+}

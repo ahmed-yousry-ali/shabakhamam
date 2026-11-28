@@ -5,7 +5,7 @@ import { validateSiteConfig } from '../../src/lib/validate-config';
 describe('validateSiteConfig', () => {
   it('production requires a WhatsApp number', () => {
     expect(
-      validateSiteConfig({ ...site, whatsappNumber: null }, { production: true }).length,
+      validateSiteConfig({ ...site, whatsappNumber: null, temporaryWhatsAppNumber: null }, { production: true }).length,
     ).toBeGreaterThan(0);
   });
 
@@ -43,7 +43,7 @@ describe('validateSiteConfig ga4Id format', () => {
 
 describe('validateSiteConfig number checks outside production', () => {
   it('requireNumber rejects null without requiring GA4', () => {
-    const e = validateSiteConfig({ ...site, whatsappNumber: null }, { production: false, requireNumber: true });
+    const e = validateSiteConfig({ ...site, whatsappNumber: null, temporaryWhatsAppNumber: null }, { production: false, requireNumber: true });
     expect(e.length).toBe(1);
   });
   it('requireNumber passes with a real number and no GA4', () => {
@@ -58,4 +58,18 @@ describe('validateSiteConfig number checks outside production', () => {
       ).toBeGreaterThan(0);
     });
   }
+
+  it('accepts a valid interim international number when the Saudi number is unset', () => {
+    expect(
+      validateSiteConfig(
+        { ...site, whatsappNumber: null, temporaryWhatsAppNumber: '+20 120 168 1239', ga4Id: 'G-TEST123' },
+        { production: true },
+      ),
+    ).toEqual([]);
+  });
+  it('rejects an invalid interim number', () => {
+    expect(
+      validateSiteConfig({ ...site, whatsappNumber: null, temporaryWhatsAppNumber: '123' }, { production: false, requireNumber: true }).length,
+    ).toBeGreaterThan(0);
+  });
 });

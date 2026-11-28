@@ -1,5 +1,5 @@
 import type { SiteConfig } from '../config/site';
-import { normalizeSaudiMobile, PLACEHOLDER_NUMBER } from './phone';
+import { normalizeInternational, normalizeSaudiMobile, PLACEHOLDER_NUMBER } from './phone';
 
 /** GA4 measurement ids look like `G-XXXXXXXXXX`. */
 export function isValidGa4Id(id: string | null | undefined): id is string {
@@ -19,7 +19,13 @@ export function validateSiteConfig(
   const errors: string[] = [];
 
   if (opts.production || opts.requireNumber) {
-    if (cfg.whatsappNumber === null) {
+    if (cfg.whatsappNumber === null && cfg.temporaryWhatsAppNumber !== null) {
+      try {
+        normalizeInternational(cfg.temporaryWhatsAppNumber);
+      } catch {
+        errors.push(`site.temporaryWhatsAppNumber is not a valid international number: "${cfg.temporaryWhatsAppNumber}"`);
+      }
+    } else if (cfg.whatsappNumber === null) {
       errors.push('site.whatsappNumber is required for production builds');
     } else {
       try {
