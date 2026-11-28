@@ -8,7 +8,9 @@ import { validateSiteConfig } from './src/lib/validate-config';
 // GA4 stays required only for production builds (CF_PAGES_BRANCH === 'main').
 const isBuild = process.argv.includes('build');
 const errors = validateSiteConfig(site, {
-  production: process.env.CF_PAGES_BRANCH === 'main',
+  // TEMPORARY (owner request, 2026-11-28): GA4 not required until the measurement id exists.
+  // Restore `process.env.CF_PAGES_BRANCH === 'main'` once site.ga4Id is set.
+  production: false,
   requireNumber: isBuild && process.env.ALLOW_PLACEHOLDER !== '1',
 });
 if (errors.length > 0) {
