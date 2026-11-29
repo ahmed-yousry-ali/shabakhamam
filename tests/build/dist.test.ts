@@ -358,6 +358,11 @@ describe('_headers', () => {
     expect(b).toContain('X-Content-Type-Options: nosniff');
     expect(b).toContain('Referrer-Policy: strict-origin-when-cross-origin');
   });
+  it('noindexes the pages.dev hosts (production and previews), never the real domain', () => {
+    expect(block('https://:project.pages.dev/*')).toBe('X-Robots-Tag: noindex');
+    expect(block('https://:version.:project.pages.dev/*')).toBe('X-Robots-Tag: noindex');
+    expect(block('/*')).not.toContain('X-Robots-Tag');
+  });
 });
 
 describe('images, video and favicon', () => {
